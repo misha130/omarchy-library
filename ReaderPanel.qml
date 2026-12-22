@@ -234,7 +234,10 @@ Panel {
     onLoaded: {
       var parsed = null;
       try { parsed = JSON.parse(text()); }
-      catch (e) { root.loadError = "This book’s text could not be read."; }
+      catch (e) {
+        root.loadError = "This book’s text could not be read.";
+        console.warn("Library: invalid JSON for", root.translationId, String(e));
+      }
       if (parsed) root.adopt(parsed);
       else { root.loading = false; root.loadingId = ""; }
     }
@@ -242,16 +245,26 @@ Panel {
       root.loading = false;
       root.loadingId = "";
       root.loadError = "Could not open this book from the local library.";
+      console.warn("Library: failed to load", root.translationId, root.dataPath(root.translationId));
     }
   }
 
   function adopt(data) {
-    if (!data || !Array.isArray(data.books) || !Array.isArray(data.chapters)) return;
-    if (String(data.id) !== root.translationId) return;
+    if (!data || !Array.isArray(data.books) || !Array.isArray(data.chapters)) {
+      root.loading = false; root.loadingId = "";
+      console.warn("Library: invalid edition schema for", root.translationId);
+      return;
+    }
+    if (String(data.id) !== root.translationId) {
+      root.loading = false; root.loadingId = "";
+      console.warn("Library: edition id mismatch", root.translationId, data.id);
+      return;
+    }
     if (!Model.hasBook(data, root.translationId)) {
       root.loading = false;
       root.loadingId = "";
       root.loadError = "This edition is missing from the library data.";
+      console.warn("Library: missing book model for", root.translationId);
       return;
     }
     root.translation = data;
@@ -685,16 +698,6 @@ Panel {
   onSelectedVerseChanged: saveSoon()
 
   Component.onCompleted: storageSetup.running = true
-
-  // Read-only build probe used by deployment checks.
-  ShellIpc {
-    target: "sero.library.build"
-    function version(): string { return "c93a1e7-openrow-" + (typeof libraryView.openRow === "function" ? "yes" : "no") }
-    function state(): string {
-      return JSON.stringify({mode: root.mode, book: root.book, loading: root.loading,
-        loadError: root.loadError, pages: pages.pageCount, font: root.fontSize, fullscreen: root.fullscreen})
-    }
-  }
 
   Process {
     id: storageSetup
