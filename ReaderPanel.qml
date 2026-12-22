@@ -687,9 +687,9 @@ Panel {
   Component.onCompleted: storageSetup.running = true
 
   // Read-only build probe used by deployment checks.
-  IpcHandler {
+  ShellIpc {
     target: "sero.library.build"
-    function version(): string { return "3b58ce2-openrow-" + (typeof libraryView.openRow === "function" ? "yes" : "no") }
+    function version(): string { return "c93a1e7-openrow-" + (typeof libraryView.openRow === "function" ? "yes" : "no") }
     function state(): string {
       return JSON.stringify({mode: root.mode, book: root.book, loading: root.loading,
         loadError: root.loadError, pages: pages.pageCount, font: root.fontSize, fullscreen: root.fullscreen})
