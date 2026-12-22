@@ -76,6 +76,22 @@ ShellRoot {
       }
       else if (view === "fullscreen") { r.toggleFullscreen(true); r.setMode("read"); return r.fullscreen ? "ok" : "failed" }
       else if (view === "dracula") { r.goTo("dracula", 1, 0); return r.translationId === "dracula" ? "ok" : "failed" }
+      else if (view === "divine-rect") {
+        r.setMode("read"); r.openLibrary(false)
+        const lv = r.libraryView
+        lv.setQuery("divine comedy")
+        const list = lv.children.find(child => child.objectName === "libraryBooks")
+        const at = lv.indexOfBook("divine-comedy")
+        const item = list && list.itemAtIndex(at)
+        if (!item) return "missing"
+        const point = item.mapToItem(null, item.width / 2, item.height / 2)
+        return Math.round(point.x) + "," + Math.round(point.y)
+      }
+      else if (view === "divine-opened") {
+        return r.translation && r.translation.id === "divine-comedy" && r.loadError === ""
+          && r.pageView.pageCount > 0 && r.mode === "read" && r.book === "divine-comedy"
+          ? "ok" : JSON.stringify({mode:r.mode, book:r.book, loading:r.loading, error:r.loadError, pages:r.pageView.pageCount})
+      }
       else if (view === "divine-click") {
         r.setMode("read")
         r.openLibrary(false)

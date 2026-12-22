@@ -363,6 +363,7 @@ Item {
   // ---- Books -----------------------------------------------------------
   ListView {
     id: list
+    objectName: "libraryBooks"
     anchors { left: parent.left; top: field.bottom; bottom: parent.bottom }
     anchors.leftMargin: library.inset
     anchors.topMargin: Style.space(library.compact ? 12 : 22)
