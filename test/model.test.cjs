@@ -20,13 +20,13 @@ function loadModel() {
   return sandbox.Model;
 }
 
-test("all 90 public-domain editions are complete plugin data", () => {
+test("all 121 public-domain editions are complete plugin data", () => {
   const M = loadModel();
   const shelf = read("data/library.json");
-  assert.equal(M.CANON.length, 90);
-  assert.equal(shelf.books.length, 90);
-  assert.equal(M.TRANSLATIONS.length, 90);
-  assert.equal(new Set(shelf.books.map((book) => book.id)).size, 90);
+  assert.equal(M.CANON.length, 121);
+  assert.equal(shelf.books.length, 121);
+  assert.equal(M.TRANSLATIONS.length, 121);
+  assert.equal(new Set(shelf.books.map((book) => book.id)).size, 121);
   for (const row of shelf.books) {
     const book = read(`data/${row.id}/all.json`);
     assert.equal(M.hasBook(book, row.book), true, row.book);
@@ -34,7 +34,7 @@ test("all 90 public-domain editions are complete plugin data", () => {
     assert.ok(row.author.length > 0, row.book);
     assert.equal(M.chapterCount(book, row.book), row.parts, row.book);
     assert.ok(M.chapterLabel(book, row.book, 1).length > 0, row.book);
-    if (row.cover) assert.ok(fs.statSync(path.join(root, "assets", "covers", path.basename(row.cover))).size > 100, `${row.book} cover`);
+    if (row.cover) assert.ok(fs.statSync(path.join(root, row.cover)).size > 100, `${row.book} cover`);
   }
 });
 
