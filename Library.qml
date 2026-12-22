@@ -495,6 +495,19 @@ Item {
     visible: library.row !== null
     clip: true
 
+    // The title, cover and empty space open the selected part too. Real
+    // controls (Read part button and numbered grid) sit above this layer.
+    MouseArea {
+      anchors.fill: parent
+      z: -1
+      cursorShape: Qt.PointingHandCursor
+      onClicked: {
+        if (library.resume && library.row.type === "place") library.accept();
+        else if (library.resume) library.dismissed();
+        else library.openChapter(library.chapterCursor);
+      }
+    }
+
     Column {
       id: summary
       width: parent.width - (detailCover.visible ? detailCover.width + Style.space(16) : 0)
